@@ -8,7 +8,7 @@ by this template.
 
 ## Current Deployment Shape
 
-`templatePWA` is a same-origin app with two public services:
+Pixel Heist is a same-origin app with two public services:
 
 - `frontend` serves the built React app through nginx on port `8080`;
 - `backend` serves JSON APIs and WebSocket on port `8081`;
@@ -114,14 +114,7 @@ FRONTEND_ORIGIN=https://<project host>
 VITE_BACKEND_URL=/api
 ```
 
-Required secrets (Secrets page at https://deploy.tlfedu.tech/my/projects, then `Redeploy now`):
-
-- `COOKIE_SECRET` — at least 32 random characters;
-- `ADMIN_PASSWORD` — at least 12 characters; the backend creates user `admin` with it and resets the admin password
-  when it changes.
-
-The tlfpaas Secrets page shows a "required" hint for secret-looking `${...}` values in `docker-compose.yml`, so keep
-both secrets referenced there.
+Pixel Heist rooms run in memory over `/ws/game`. The app has no logins or required secrets. The old database volume is reserved for compatibility. Service restarts end active matches.
 
 Repository names must use lowercase letters, numbers, and hyphens (no underscores) and must not use platform names
 such as `admin`, `deploy`, `files`, `logs`, or `test`. Student guides: https://deploy.tlfedu.tech/guides/students/start.
@@ -140,10 +133,6 @@ DB_PATH=/data/app.sqlite3
 FRONTEND_ORIGIN=http://localhost:5105
 VITE_BACKEND_URL=/api
 ```
-
-`COOKIE_SECRET=local-docker-secret` and `ADMIN_PASSWORD=admin` are only local placeholders. In tlfpaas
-production, configure `COOKIE_SECRET` and `ADMIN_PASSWORD` in the student Secrets UI and click
-`Redeploy now`.
 
 If adding frontend build-time config, use only public client-visible prefixes:
 

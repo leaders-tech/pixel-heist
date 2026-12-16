@@ -35,14 +35,15 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: "autoUpdate",
         workbox: {
+          globPatterns: ["**/*.{js,css,html,svg,woff2,webp,ico,png}"],
           navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/ws(?:\/|$)/],
         },
         manifest: {
-          name: "Template PWA",
-          short_name: "TemplatePWA",
-          description: "Small starter app for school projects.",
-          theme_color: "#0e1a2b",
-          background_color: "#eff6ff",
+          name: "Pixel Heist",
+          short_name: "Pixel Heist",
+          description: "Memorize a poster and recreate it against the clock.",
+          theme_color: "#080914",
+          background_color: "#080914",
           display: "standalone",
           start_url: "/",
           // These PNG files come from public/icon.svg. Run `npm run icons` after changing the SVG (see icon/AGENTS.md).

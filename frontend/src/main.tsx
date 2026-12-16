@@ -1,26 +1,27 @@
-/*
-This file starts the React app and wraps it with the router and auth provider.
-Edit this file when app-wide providers or startup behavior changes.
-Do not copy this file. Change it when the whole frontend app bootstrap changes.
-*/
-
-import React from "react";
+// Mount Pixel Heist. Edit when startup changes. Keep one entry point.
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import { App } from "./app/App";
-import { AuthProvider } from "./app/auth";
+import { Game } from "./game/Game";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource/archivo-black/latin-400.css";
 import "./index.css";
 
 if ("serviceWorker" in navigator) {
   void import("virtual:pwa-register").then(({ registerSW }) => registerSW({ immediate: true }));
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+if (import.meta.env.DEV && import.meta.env.VITE_TEMPLATE_E2E === "1" && location.pathname !== "/") {
+  const { App } = await import("./app/App");
+  const { AuthProvider } = await import("./app/auth");
+  const { BrowserRouter } = await import("react-router-dom");
+  root.render(
     <BrowserRouter>
       <AuthProvider>
         <App />
       </AuthProvider>
-    </BrowserRouter>
-  </React.StrictMode>,
-);
+    </BrowserRouter>,
+  );
+} else {
+  root.render(<Game />);
+}

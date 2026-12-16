@@ -1,16 +1,21 @@
-# Template PWA
+# Pixel Heist
 
-This is a teaching template for school projects. It has a frontend (the part users see in a browser) and a backend (the server that stores data).
+Study a poster for five seconds and rebuild it in thirty. Pick Solo Practice to beat your best score on this browser, or create a private room and give a friend the five-character code. The host chooses the difficulty and 1–10 rounds. The highest total wins.
 
-**What is inside:**
+## Run locally
 
-- **Frontend** — React app with TypeScript, built with Vite, styled with Tailwind CSS.
-- **Backend** — Python web server using aiohttp, stores data in a SQLite file.
-- **Tests** — automated checks that verify the app works correctly.
+Use Node 26 and uv with Python 3.14 or newer. Run `make setup`, then `make back` and `make front` in separate terminals. Open the Vite link in two tabs to try a match. Run `make test` before pushing.
 
-This starter is meant to be replaced as you build your own app. You can remove any demo page, feature, branding, or tool you do not need. Keep each `AGENTS.md` up to date with what is still a template and what now belongs to your app. Remove the template-only instructions when that transition is complete.
+## Game files
 
----
+- `backend/game/posters.json` holds titles, colours and layout coordinates on a 400 × 500 canvas. Import the Python rules in `backend/game/__init__.py` for generation, validation and scoring in another client.
+- `backend/game/server.py` runs the shared clock, tracks rooms in memory and accepts moves at `/ws/game`. A restart ends active games.
+- `frontend/src/game/` contains the lobby, SVG editor and results. The artwork lives in `frontend/public/`.
+- Guest play needs no account or deployment secrets. The older account and notes examples are only enabled in the starter regression suite.
+
+## Starter reference
+
+The original development guide below covers the tooling and example features. The game instructions above apply to normal play.
 
 ## Words you will see in this guide
 
@@ -365,13 +370,8 @@ Your app goes online at `https://<project>.tlfedu.tech` through [tlfpaas](https:
 
 1. Push your code to GitHub. **Every push starts a new deploy**, so run `make test` before `git push`.
 2. Open https://deploy.tlfedu.tech/my/projects and wait until the deploy says `success`.
-3. Open your project, click **Secrets**, and add two secrets:
-   - `COOKIE_SECRET` — a long random string (at least 32 characters);
-   - `ADMIN_PASSWORD` — the password for the `admin` user (at least 12 characters).
-4. Click **Redeploy now**. The app does not start in production without these secrets.
-5. Open your app and log in as `admin` with your `ADMIN_PASSWORD`.
+3. Open the public URL and check that two browsers can join a room and complete a round.
 
-Forgot the admin password? Change the `ADMIN_PASSWORD` secret and click **Redeploy now** again.
 If something breaks, read the deploy log on the dashboard and the app logs at https://logs.tlfedu.tech.
 
 ---

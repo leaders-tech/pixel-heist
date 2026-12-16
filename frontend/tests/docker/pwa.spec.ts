@@ -21,8 +21,9 @@ test("cached app shell opens offline and shows a readable connection error", asy
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   try {
-    await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "Login" })).toBeVisible();
+    await page.goto("/");
+    await page.getByText("Solo Practice", { exact: true }).click();
+    await page.getByText("Start practice").click();
     await expect(page.getByRole("alert")).toHaveText("Could not reach the server. Please try again.");
     expect(pageErrors).toEqual([]);
   } finally {

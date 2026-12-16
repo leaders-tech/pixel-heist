@@ -7,8 +7,10 @@ Do not copy this file. Change it when the whole backend app boot flow changes.
 from __future__ import annotations
 
 import logging
+import os
 
 from aiohttp import web
+from dotenv import load_dotenv
 
 from backend.app_keys import DB, SETTINGS, WS_HUB
 from backend.auth.routes import setup_auth_routes
@@ -16,6 +18,7 @@ from backend.config import Settings, load_settings, validate_settings
 from backend.db.connection import open_db
 from backend.db.migrations import run_migrations
 from backend.db.seed import ensure_admin, seed_dev_data
+from backend.game.server import game_app, setup_game
 from backend.http.middleware import cors_middleware, error_middleware, request_logging_middleware
 from backend.http.routes import setup_api_routes
 from backend.logging_config import configure_logging
@@ -72,8 +75,13 @@ def create_app(settings: Settings | None = None) -> web.Application:
 
 
 def run() -> None:
-    settings = load_settings()
-    web.run_app(create_app(settings), host=settings.host, port=settings.port)
+    load_dotenv()
+    app = game_app()
+    # The starter suite still exercises the original demo in its isolated test server.
+    if os.getenv("TEMPLATE_E2E") == "1" and os.getenv("APP_MODE") == "dev":
+        app = create_app()
+        setup_game(app)
+    web.run_app(app, host=os.getenv("APP_HOST", "localhost"), port=int(os.getenv("APP_PORT", "3101")))
 
 
 if __name__ == "__main__":

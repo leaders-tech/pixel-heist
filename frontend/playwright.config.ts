@@ -45,6 +45,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       env: {
         APP_MODE: "dev",
+        TEMPLATE_E2E: "1",
         APP_HOST: backendHost,
         APP_PORT: backendPort,
         DB_PATH: dbPath,
@@ -61,6 +62,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       env: {
         VITE_BACKEND_URL: "/api",
+        VITE_TEMPLATE_E2E: "1",
         VITE_DEV_PROXY_TARGET: backendUrl,
       },
     },

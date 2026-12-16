@@ -5,8 +5,8 @@
 - This frontend is a starter template. Nothing in its demo pages, features, design, branding, assets, dependencies, or tooling must be preserved for its own sake.
 - Replace or remove starter UI and flows to build what the user requests. The defaults below do not require retaining the template's product or architecture.
 - With every application feature request, update this file and the root `AGENTS.md` in the same change. Identify remaining template pages/features and the parts that now belong to the user's application.
-- Remaining template: all of `frontend/`, including the home/login/dashboard/admin pages, notes panel, auth/socket examples, PWA branding/assets, and tests.
-- User application: none yet.
+- Pixel Heist owns `src/main.tsx`, `src/game/`, `src/index.css`, PWA branding, the public assets and game tests. Keep the 400 by 500 coordinate system identical to the Python rules. Guest play uses /ws/game.
+- The template routes in src/app, auth, notes, shared API helpers and demo pages remain for regression tests. The production build excludes the demo UI.
 - When the transition is complete, remove template inventories and all template-specific wording and instructions here. Keep instructions that describe the user's frontend.
 
 ## Working defaults

@@ -101,7 +101,7 @@ export function App() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/demo" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route
           path="/dashboard"

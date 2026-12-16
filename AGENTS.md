@@ -11,8 +11,8 @@
 
 ## Current ownership
 
-- Remaining template: the entire repository, including demo login/admin accounts, notes, pages, branding, PWA assets, migrations, tests, development helpers, and deployment examples.
-- User application: none yet. Dependency maintenance and template instruction updates do not turn the starter into a user application.
+- Pixel Heist owns the guest game, poster data and scoring in `backend/game/`, the React UI in `frontend/src/game/`, launchers, browser assets and the tlfpaas routes. The game uses an in-memory server per deployment.
+- The starter auth, admin, notes, SQLite and socket examples remain for regression tests only. Their secret requirements below apply only to those examples. The normal game starts without user accounts or secrets.
 
 ## Working defaults
 
@@ -102,7 +102,7 @@
   so a push with broken code goes straight to the public app. Always run `make test` before `git push`.
 - tlfpaas sets these runtime values itself: `APP_MODE=prod`, `DB_PATH=/data/app.sqlite3`,
   `FRONTEND_ORIGIN=https://<project host>`, `VITE_BACKEND_URL=/api`. Do not commit `.docker.env` to change them.
-- Production needs two secrets in the tlfpaas Secrets page (https://deploy.tlfedu.tech/my/projects), followed by
+- Only the original admin demo needs two secrets in the tlfpaas Secrets page (https://deploy.tlfedu.tech/my/projects), followed by
   `Redeploy now`:
   - `COOKIE_SECRET` — a long random string (32+ characters);
   - `ADMIN_PASSWORD` — the password of user `admin` (12+ characters). The backend creates `admin` on startup and resets

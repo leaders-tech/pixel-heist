@@ -11,6 +11,7 @@
 
 ## Current ownership
 
+- Weighted accuracy, difficulty records, ranks and time tiebreaks belong to Pixel Heist. Keep results aligned with the shared Python rules.
 - Pixel Heist owns the guest game, poster data and scoring in `backend/game/`, the React UI in `frontend/src/game/`, launchers, browser assets and the tlfpaas routes. The game uses an in-memory server per deployment.
 - The starter auth, admin, notes, SQLite and socket examples remain for regression tests only. Their secret requirements below apply only to those examples. The normal game starts without user accounts or secrets.
 

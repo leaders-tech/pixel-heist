@@ -1,6 +1,7 @@
 """Shared poster rules for web and local play. Edit here for scoring changes. Reuse directly."""
 
 import json
+import math
 import random
 from itertools import permutations
 from pathlib import Path
@@ -71,22 +72,51 @@ def validate(board, tray, palette, level):
     return clean
 
 
-def points(a, b):
-    if (a["kind"], a["text"]) != (b["kind"], b["text"]):
-        return 0
-    overlap = 1
-    for axis, extent in [("x", "w"), ("y", "h")]:
-        end = min(a[axis] + a[extent], b[axis] + b[extent])
-        overlap *= max(0, end - max(a[axis], b[axis]))
-    union = a["w"] * a["h"] + b["w"] * b["h"] - overlap
-    return (20 if a["color"] == b["color"] else 15) * overlap / union
+WEIGHTS = {
+    "easy": {"Position": 20},
+    "medium": {"Position": 10, "Size": 6, "Colour": 4},
+    "hard": {"Position": 8, "Size": 5, "Colour": 4, "Shape": 3},
+}
 
 
-def score(target, board):
-    # Assign each bar to a different target, even when both sit on the same spot.
-    result = 0
-    for kind in set(KINDS):
-        actual = [p for p in board if p["kind"] == kind]
-        matching = [p for p in target if p["kind"] == kind]
-        result += max(sum(points(a, b) for a, b in zip(actual, order)) for order in permutations(matching))
-    return round(result, 1)
+def accuracy(a, b):
+    dx = a["x"] - b["x"] + (a["w"] - b["w"]) / 2
+    dy = a["y"] - b["y"] + (a["h"] - b["h"]) / 2
+    distance = math.hypot(dx, dy)
+    return {
+        "Position": 1 if distance <= 5 else math.exp(-((distance / 100) ** 2)),
+        "Size": sum(min(a[k], b[k]) / max(a[k], b[k]) for k in ("w", "h")) / 2,
+        "Colour": int(a["color"] == b["color"]),
+        "Shape": int((a["kind"], a["text"]) == (b["kind"], b["text"])),
+    }
+
+
+def evaluate(target, board, level):
+    weights = WEIGHTS[level]
+    # Five slots give at most 120 assignments. Cache the pair scores before searching.
+    pairs = [[accuracy(piece, slot) for slot in target] for piece in board]
+    values = [[sum(w * pair[k] for k, w in weights.items()) for pair in row] for row in pairs]
+
+    def total(order):
+        return math.fsum(values[i][j] for i, j in enumerate(order))
+
+    best = max(permutations(range(len(target)), len(board)), key=total)
+    score = round(total(best), 1)
+    metrics = {k: round(20 * math.fsum(pairs[i][j][k] for i, j in enumerate(best)), 1) for k in weights}
+    rank = "SABCD"[sum(score < threshold for threshold in (90, 80, 70, 60))]
+    return {"score": score, "metrics": metrics, "rank": rank}
+
+
+def outcome(scores, times, final):
+    # Times are integer milliseconds. Compare the same rounds as the displayed score.
+    values = [round(sum(row), 1) if final else row[-1] for row in scores]
+    elapsed = [sum(row) if final else row[-1] for row in times]
+    winner = None
+    timed = False
+    if len(values) == 2:
+        if values[0] != values[1]:
+            winner = values.index(max(values))
+        elif values[0] > 0 and elapsed[0] != elapsed[1]:
+            timed = True
+            winner = elapsed.index(min(elapsed))
+    return {"winner": winner, "timed": timed, "elapsed": elapsed}

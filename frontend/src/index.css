@@ -591,7 +591,42 @@ small {
   display: block;
   margin-top: 10px;
 }
+.best {
+  flex-wrap: wrap;
+}
+.best strong {
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.accuracy {
+  font-size: 13px;
+  margin: 10px auto 0;
+  max-width: 100%;
+  color: #dddafa;
+}
+.accuracy b {
+  color: #b4a1ff;
+  text-transform: capitalize;
+}
+.accuracy div {
+  display: grid;
+  grid-template-columns: 52px 1fr 48px;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  margin-top: 4px;
+}
+.accuracy span:last-child {
+  text-align: right;
+}
+.accuracy progress {
+  width: 100%;
+  min-width: 0;
+  height: 8px;
+  accent-color: #957aff;
+}
 .comparisons {
+  align-items: flex-start;
   gap: 26px;
   justify-content: center;
   margin: 20px 0 12px;
@@ -601,7 +636,7 @@ small {
   color: #d3d4ef;
 }
 .comparisons .poster {
-  width: min(40vw, calc((100svh - 385px) * 0.8), 360px);
+  width: min(40vw, calc((100svh - 490px) * 0.8), 360px);
   min-width: 150px;
   margin-top: 10px;
 }

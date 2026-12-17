@@ -68,16 +68,21 @@ function Results({ match, ready, leave }: { match: Match; ready: () => void; lea
   const last = match.number === match.rounds;
   const solo = !match.code;
   const mine = match.me;
-  const values = last ? totals : match.scores.map((scores) => scores.at(-1)!);
-  const outcome = values[mine] === values[1 - mine] ? "Draw" : values[mine] > values[1 - mine] ? "You win" : "Opponent wins";
+  const { reports, winner, timed, elapsed } = match.results;
+  const outcome = winner === null ? "Draw" : winner === mine ? "You win" : "Opponent wins";
   const gone = match.online.includes(false);
   return (
     <section className="center results">
       <div className="eyebrow">{solo ? "Solo practice" : last ? "Final score" : "Round " + match.number + " of " + match.rounds}</div>
-      <h2>{solo ? values[0] + "% match" : outcome}</h2>
+      <h2>{solo ? totals[0] + "% match" : outcome}</h2>
       {!solo && (
         <p>
           Match total · You {totals[mine]} &nbsp; / &nbsp; Opponent {totals[1 - mine]}
+        </p>
+      )}
+      {timed && (
+        <p>
+          Time tiebreak · You {(elapsed[mine] / 1000).toFixed(3)}s / Opponent {(elapsed[1 - mine] / 1000).toFixed(3)}s
         </p>
       )}
       <div className="comparisons">
@@ -87,6 +92,18 @@ function Results({ match, ready, leave }: { match: Match; ready: () => void; lea
               {i === mine ? "Your poster" : "Opponent"} · {match.scores[i].at(-1)}%
             </strong>
             <Poster pieces={board} palette={match.palette} overlay={match.target} opacity={opacity} />
+            <div className="accuracy">
+              <b>
+                Rank {reports[i].rank} · {match.level}
+              </b>
+              {Object.entries(reports[i].metrics).map(([name, value]) => (
+                <div key={name}>
+                  <span>{name}</span>
+                  <progress aria-label={name} value={value} max={100} />
+                  <span>{value}%</span>
+                </div>
+              ))}
+            </div>
           </div>
         ))}
         {solo && (
@@ -136,7 +153,7 @@ export function Game() {
   const [rounds, setRounds] = useState(3);
   const [code, setCode] = useState("");
   const [sound, setSound] = useState(localStorage.getItem("audio") !== "off");
-  const [best, setBest] = useState(localStorage.getItem("best"));
+
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -208,9 +225,8 @@ export function Game() {
       setMatch({ ...state, until: performance.now() + state.remaining * 1000 });
       if (state.phase === "result" && !state.code) {
         const score = state.scores[0][0];
-        if (score > Number(localStorage.getItem("best") ?? -1)) {
-          localStorage.setItem("best", String(score));
-          setBest(String(score));
+        if (score > Number(localStorage.getItem("weighted-" + state.level) ?? -1)) {
+          localStorage.setItem("weighted-" + state.level, String(score));
         }
       }
     };
@@ -305,7 +321,15 @@ export function Game() {
               </div>
               <div className="best">
                 <Trophy />
-                Personal best <strong>{best === null ? "—" : best + "%"}</strong>
+                Personal bests{" "}
+                <strong>
+                  {levelOptions
+                    .map((l) => {
+                      const value = localStorage.getItem("weighted-" + l);
+                      return l + " " + (value === null ? "—" : value + "%");
+                    })
+                    .join(" · ")}
+                </strong>
               </div>
               {error && !mode && <p role="alert">{error}</p>}
             </div>
@@ -435,7 +459,10 @@ export function Game() {
                 <Trophy />
                 <div>
                   <strong>Compare your posters</strong>
-                  <p>Each piece earns up to 20 points for overlap, or 15 with the wrong colour. Use the overlay to check your work. Highest total wins.</p>
+                  <p>
+                    Easy scores position only. Medium weighs position, size and colour at 50%, 30% and 20%. Hard uses 40%, 25%, 20% and 15% for shape and text.
+                    Faster rebuilds break positive ties.
+                  </p>
                 </div>
               </div>
               <button className="primary full" onClick={() => open(null)}>

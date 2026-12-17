@@ -2,6 +2,18 @@
 
 Study a poster for five seconds and rebuild it in thirty. Pick Solo Practice to beat your best score on this browser, or create a private room and give a friend the five-character code. The host chooses the difficulty and 1–10 rounds. The highest total wins.
 
+## Scoring
+
+Each piece can earn 20 points. The game finds the best one-to-one pairing and gives missing pieces zero. Position uses the distance between centres, with full credit within five pixels and exp(−(distance/100)²) beyond that. Size averages the smaller-to-larger width and height ratios.
+
+| Difficulty | Position | Size | Colour | Shape and text |
+| --- | ---: | ---: | ---: | ---: |
+| Easy | 100% | 0% | 0% | 0% |
+| Medium | 50% | 30% | 20% | 0% |
+| Hard | 40% | 25% | 20% | 15% |
+
+Ranks start at 90 for S, 80 for A, 70 for B and 60 for C. Lower scores earn D. Solo records are separate for each difficulty. Faster total rebuild time breaks positive match ties. Equal times or two zero scores give a draw.
+
 ## Run locally
 
 Use Node 26 and uv with Python 3.14 or newer. Run `make setup`, then `make back` and `make front` in separate terminals. Open the Vite link in two tabs to try a match. Run `make test` before pushing.

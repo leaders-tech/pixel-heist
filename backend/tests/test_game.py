@@ -2,7 +2,7 @@
 
 import pytest
 
-from backend.game import generate, points, score, validate
+from backend.game import accuracy, evaluate, generate, outcome, validate
 from backend.game.server import DURATIONS, game_app
 
 
@@ -11,13 +11,15 @@ def test_rules(level):
     target, tray, palette = generate("NIGHT SHIFT", level)
     assert len(tray) == (8 if level == "hard" else 5)
     assert len(palette) == (5 if level == "hard" else 3)
-    assert score(target, list(reversed(target))) == 100
-    assert score(target, []) == 0
-    assert score(target, [target[0], target[1]]) == 40
+    assert evaluate(target, list(reversed(target)), level)["score"] == 100
+    assert evaluate(target, [], level)["score"] == 0
+    assert evaluate(target, [target[0], target[1]], level)["score"] == 40
     a = dict(target[0], x=0, w=300)
-    assert points(a, dict(a, x=100)) == 10
-    assert points(a, dict(a, x=100, color="other")) == 7.5
-    assert points(a, dict(a, text="fake")) == 0
+    assert accuracy(a, dict(a, x=100))["Position"] == pytest.approx(0.36787944)
+    assert accuracy(a, dict(a, x=5))["Position"] == 1
+    assert accuracy(a, dict(a, text="fake"))["Shape"] == 0
+    wrong = [dict(p, color="other") for p in target]
+    assert evaluate(target, wrong, level)["score"] == (100 if level == "easy" else 80)
     sample = dict(tray[0], id=0, kind="fake")
     assert validate([sample], tray, palette, level)[0]["kind"] == tray[0]["kind"]
     for bad in [
@@ -76,6 +78,8 @@ async def test_two_rounds(aiohttp_client, monkeypatch):
         if number == 1:
             await guest.send_json({"action": "lock", "board": [], "round": number})
         result = await phase(host, "result")
+        assert result["results"]["winner"] == 0
+        assert result["results"]["reports"][0]["metrics"]["Size"] == 20
         assert result["scores"] == [[20] * number, [0] * number]
         assert result["scores"] == (await phase(guest, "result"))["scores"]
     for ws in [host, guest, third]:
@@ -94,3 +98,18 @@ async def test_disconnect(aiohttp_client):
     await second.close()
     assert not (await phase(first, "cancelled"))["boards"]
     await first.close()
+
+
+def test_time_and_ranks():
+    scores = [[40, 50], [40, 50]]
+    times = [[5000, 1000], [1000, 2000]]
+    assert outcome(scores, times, True) == {"winner": 1, "timed": True, "elapsed": [6000, 3000]}
+    assert outcome(scores, times, False)["winner"] == 0
+    assert outcome([[0], [0]], times, False)["winner"] is None
+    target, _, _ = generate("ECHO", "hard")
+    wrong = [dict(p, kind="star") for p in target]
+    report = evaluate(target, wrong, "hard")
+    assert report["score"] == 85 and report["rank"] == "A"
+    assert report["metrics"]["Shape"] == 0
+    assert evaluate(target, target, "hard")["rank"] == "S"
+    assert evaluate(target, [], "hard")["rank"] == "D"

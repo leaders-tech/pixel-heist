@@ -25,6 +25,7 @@ test("solo editor, overlay and replay", async ({ page }) => {
   await page.getByText("Undo").click();
   await expect(canvas.locator("circle")).toHaveCount(1);
   await page.getByText("Lock in").click();
+  await expect(page.locator(".accuracy progress")).toHaveCount(3);
   await page.getByText("Show original").click();
   await expect(page.getByLabel("Original opacity")).toHaveValue("50");
   await page.getByText("Play again").click();
@@ -54,6 +55,7 @@ test("private room, shared scores, rematch and disconnect", async ({ page, conte
   }
   for (const p of [page, friend]) {
     await expect(p.getByText("Draw", { exact: true })).toBeVisible();
+    await expect(p.locator(".accuracy progress")).toHaveCount(8);
     await p.getByText("Rematch").click();
   }
   await expect(page.getByText("Get ready")).toBeVisible();

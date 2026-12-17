@@ -16,6 +16,7 @@ export type State = {
   boards: Placed[][];
   ready: boolean[];
   locked: boolean[];
+  results: { reports: { rank: string; metrics: Record<string, number> }[]; winner: number | null; timed: boolean; elapsed: number[] };
   scores: number[][];
   online: boolean[];
 };
